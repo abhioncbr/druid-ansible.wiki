@@ -48,7 +48,7 @@ Caused by: java.lang.NoSuchMethodError: com.amazonaws.services.s3.transfer.Trans
       "segmentOutputPath" : "s3n://daas-experiment-druid/deepstorage"
     },
 ```
-As per the [`hadoop-index`](http://druid.io/docs/latest/ingestion/hadoop.html) documentation, we can provide `segmentOutputPath` in `ioconfig` of the index job spec however, I was getting an error while providing a segment path. For fixing this issue, I found property `useS3aSchema` in [`S3DataSegmentPusherConfig`](https://github.com/apache/incubator-druid/blob/0.13.0-incubating/extensions-core/s3-extensions/src/main/java/org/apache/druid/storage/s3/S3DataSegmentPusherConfig.java) in druid source-code. Setting following below property in druid properties will fix this issue.
+As per the [`hadoop-index`](http://druid.io/docs/latest/ingestion/hadoop.html) documentation, we can provide `segmentOutputPath` in `ioconfig` of the index job spec however, I was getting an error while providing a segment path. For fixing this issue, I found property `useS3aSchema` in class [`S3DataSegmentPusherConfig`](https://github.com/apache/incubator-druid/blob/0.13.0-incubating/extensions-core/s3-extensions/src/main/java/org/apache/druid/storage/s3/S3DataSegmentPusherConfig.java) in druid source-code. Setting following below property in druid properties will fix this issue.
 ```
 druid.storage.useS3aSchema=true
 ```
@@ -60,4 +60,14 @@ at org.apache.hadoop.fs.s3a.S3AOutputStream.flush(S3AOutputStream.java:89) ~[had
 at java.io.FilterOutputStream.flush(FilterOutputStream.java:140) ~[?:1.8.0_191]
 at java.io.DataOutputStream.flush(DataOutputStream.java:123) ~[?:1.8.0_191]
 ```
+Thanks to the Druid user discussion [thread](https://groups.google.com/forum/#!msg/druid-user/i3qK0u5BDGM/iyjShu8EAQAJ) and [pull request](https://github.com/apache/incubator-druid/compare/0.11.0...hoesler:feature/hadoop2.8) raised by [Christoph Hösler](https://github.com/hoesler), I was able to fixed the problem by commenting out `flush` statement in class [JobHelper](/indexing-hadoop/src/main/java/io/druid/indexer/JobHelper.java).
 
+## Making S3A Hadoop connector workable in a whole
+Compiling fixes of all the issues mentioned above, to make S3A Hadoop connector viable with Druid, follow the following steps
+* Rebuild the Druid-0.12.3 source-code branch after changing the `hadoop.compile.version` property value to `2.8.3` and commenting `flush` statement in class JobHelper by using command `mvn clean package -DskipTests`
+* Replace `druid-hdfs-storage` with newly built artifacts in Druid `extensions` folder.
+* Copy `hadoop-client` libraries to `2.8.3` in Druid `hadoop-dependencies` folder.
+
+Finally, for testing, you can use example [index-jobs](https://github.com/abhioncbr/druid-ansible/tree/druid_setup/example-jsons) published in my Github repo. 
+
+Happy Druid Exploration!!
