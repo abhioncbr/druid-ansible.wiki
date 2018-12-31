@@ -4,7 +4,9 @@
 * 3 nodes as Druid data server which run Druid [Historical](http://druid.io/docs/latest/design/historical.html) and [MiddleManager](http://druid.io/docs/latest/design/middlemanager.html) processes. Also, three nodes of [Zookeeper](http://zookeeper.apache.org/) are also leveraged for running Druid Historical process. [Caffeine](https://github.com/ben-manes/caffeine) is used for query results caching. 
 * 3 Zookeeper nodes for management of Druid current cluster state.
 * Druid Metadata database node for running Postgres along with [Grafana](https://grafana.com/) for visualizing Druid cluster metrics.
-* S3 as a Druid [Deep storage](http://druid.io/docs/latest/design/index.html#deep-storage) and also for jobs logs storage.  
+* S3 as a Druid [Deep storage](http://druid.io/docs/latest/design/index.html#deep-storage) and also for jobs logs storage.
+
+![Druid Architecture Image (courtsey: Florian Troßbach)](https://blog.codecentric.de/files/2016/08/Druid.png)
 
 ## Why Druid with workable S3A Hadoop connector is required?
 * Firstly, S3A connector is the newest connector with Hadoop. As per the [AmazonS3 Hadoop wiki](https://wiki.apache.org/hadoop/AmazonS3), previous connectors, i.e., S3 and S3N are deprecated now. With S3A connector there is no need of explicitly providing AWS_ACCESS_KEY & AWS_SECRET_KEY. S3A connector determines the credentials and role from `EC2 IAM` profile, that makes Druid common runtime properties files much simpler and more generic.
