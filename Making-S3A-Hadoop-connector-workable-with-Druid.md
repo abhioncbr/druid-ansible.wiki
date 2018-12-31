@@ -3,8 +3,13 @@
 * 2 nodes as Druid query server which run Druid [Broker](http://druid.io/docs/latest/design/broker.html) process. Two nodes are for high-availability and for defining two tiers of queries, i.e. `hot` and `_default_tier`. Additionally, [Router](http://druid.io/docs/latest/development/router.html) process on one node for a unique gateway to all API access. 
 * 3 nodes as Druid data server which runs Druid [Historical](http://druid.io/docs/latest/design/historical.html) and [MiddleManager](http://druid.io/docs/latest/design/middlemanager.html). Also, three nodes of [Zookeeper](http://zookeeper.apache.org/) are also leveraged for running Druid Historical process. [Caffeine](https://github.com/ben-manes/caffeine) is used for query results caching. 
 * 3 Zookeeper nodes for management of current cluster state.
-* Druid Metadata database node for running Postgres along with [Grafana](https://grafana.com/) for visualizing Druid cluster metrics.
-* S3 as Druid [Deep storage](http://druid.io/docs/latest/design/index.html#deep-storage) and also for jobs logs storage.  
+* Druid Metadata database node for running Postgres along with [Grafana](https://grafana.com/) for visualizing Druid cluster metrics.
+* S3 as a Druid [Deep storage](http://druid.io/docs/latest/design/index.html#deep-storage) and also for jobs logs storage.  
 
+## Why Druid with workable S3A Hadoop connector is required?
+* Firstly, S3A connector is the newest connector with Hadoop. As per the [AmazonS3 Hadoop wiki](https://wiki.apache.org/hadoop/AmazonS3), previous connectors, i.e., S3 and S3N are deprecated now. With S3A connector there is no need of explicitly providing AWS_ACCESS_KEY & AWS_SECRET_KEY. S3A connector determines the credentials and role from `EC2 IAM` profile, which makes Druid common runtime properties files much simpler and more generic.
+* Secondly, although even if you are not planning to run [Druid indexing](http://druid.io/docs/latest/ingestion/hadoop.html) job on Hadoop cluster, for ingesting [Parquet format data](https://parquet.apache.org/) into the Druid, index job should be of `type: index_hadoop` and hence workable S3A connector is required. Druid supports Parquet format through [parquet extension](http://druid.io/docs/latest/development/extensions-contrib/parquet.html). Since in my case data is in the Parquet format, I need to make it workable.
 
+## Druid current state with S3A Hadoop Connector
+In this article, **I am writing with perspective to Druid [version-0.12.3](http://druid.io/docs/0.12.3/design/index.html)** 
 
