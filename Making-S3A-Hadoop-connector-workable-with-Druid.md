@@ -49,7 +49,7 @@ Caused by: java.lang.NoSuchMethodError: com.amazonaws.services.s3.transfer.Trans
         "paths" : "s3a://experiment-druid/input_data/wikiticker-2015-09-12-sampled.json.gz"
       },
       "metadataUpdateSpec" : null,
-      "segmentOutputPath" : "s3n://daas-experiment-druid/deepstorage"
+      "segmentOutputPath" : "s3n://experiment-druid/deepstorage"
     },
 ```
 As per the [`hadoop-index`](http://druid.io/docs/latest/ingestion/hadoop.html) documentation, we can provide `segmentOutputPath` in `ioconfig` of the index job spec however, I was getting an error while providing a segment path. For fixing this issue, I found property `useS3aSchema` in class [`S3DataSegmentPusherConfig`](https://github.com/apache/incubator-druid/blob/0.13.0-incubating/extensions-core/s3-extensions/src/main/java/org/apache/druid/storage/s3/S3DataSegmentPusherConfig.java) in druid source-code. Setting following below property in druid properties will fix this issue.
